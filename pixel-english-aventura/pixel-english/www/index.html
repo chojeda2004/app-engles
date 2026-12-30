@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel English: El Reino sin Voz</title>
+<style>
+:root{color-scheme:dark}body{margin:0;padding:28px 10px;background:radial-gradient(circle at top,#3b2f73,#0d0b1f) fixed;min-height:100vh;color:#fff5dc;font:15px/1.5 monospace;text-align:center}
+canvas{width:100%;max-width:420px;image-rendering:pixelated;border-radius:16px;box-shadow:0 8px 30px #000a}
+button{font:inherit;width:100%;margin:5px 0;padding:12px;border:0;border-radius:14px;box-shadow:0 4px 0 #241a5c;background:linear-gradient(#7563e0,#4a3f9e);color:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,70px);gap:8px;justify-content:center}
+.box{background:#161233ee;padding:14px;margin:10px 0;border-radius:16px;border:2px solid #ffcf4a;text-align:left}.chip{width:auto;margin:5px}
+</style><div id="app"></div><script src="teoria.js"></script><script>
+// npc: [nombre, teoría, [[lo que dice, respuesta correcta, mala, mala, traducción]]]
+const R=[
+{n:'Aldea Hello (A1)',c:['#4f9d55','#2d6a3a'],p:[
+['Mia','Saludos y verbo to be: I am, you are, he/she is.',[["Hello! What is your name?","My name is Alex.","I have name Alex.","Your name is Alex.","¡Hola! ¿Cómo te llamas?"],["How are you?","I am fine, thanks.","I have fine.","I is fine.","¿Cómo estás?"],["Are you new here?","Yes, I am.","Yes, I do.","Yes, I is.","¿Eres nuevo aquí?"]]],
+['Baker Tom','Pedir algo: "Can I have..., please?"',[["Good morning! Can I help you?","Can I have some bread, please?","Give bread me.","I am bread, please.","¿Puedo ayudarte?"],["That is two coins.","Here you are.","Here I am.","You are welcome.","Son dos monedas."],["Do you like cake?","Yes, I like it.","Yes, I likes it.","Yes, I am like.","¿Te gusta el pastel?"]]]]},
+{n:'Puerto Yesterday (A2)',c:['#c9a55c','#2f6f9f'],p:[
+['Captain Rosa','Pasado simple: go→went, see→saw. Con did, verbo base.',[["Where did you go yesterday?","I went to the village.","I go to the village.","I did went to the village.","¿A dónde fuiste ayer?"],["Did you see my boat?","No, I didn't see it.","No, I didn't saw it.","No, I don't saw it.","¿Viste mi barco?"],["What did you eat there?","I ate some bread.","I eat some bread yesterday.","I eaten some bread.","¿Qué comiste allí?"]]],
+['Fisher Ben','Comparativos: -er than / more ... than.',[["Is the sea bigger than the lake?","Yes, it is much bigger.","Yes, it is more big.","Yes, it is biggest.","¿El mar es más grande que el lago?"],["Which fish is better?","This one is better than that one.","This one is gooder.","This one is more good.","¿Qué pez es mejor?"],["Is gold expensive?","Yes, more expensive than fish.","Yes, expensiver than fish.","Yes, most expensive than fish.","¿Es caro el oro?"]]]]},
+{n:'Bosque Perfect (B1)',c:['#2f6b4f','#163b2c'],p:[
+['Ranger Lee','Presente perfecto: have + participio. since = desde; for = durante.',[["Have you ever seen a dragon?","No, I have never seen one.","No, I never saw ever one yet.","No, I have never see one.","¿Has visto alguna vez un dragón?"],["How long have you been here?","I have been here for three days.","I am here since three days.","I have been here since three days.","¿Cuánto llevas aquí?"],["Have you finished the map?","Not yet.","Not already.","Not since.","¿Terminaste el mapa?"]]],
+['Witch Ivy','Condicionales: if + presente, will. / if + pasado, would.',[["What will you do if it rains?","If it rains, I will find shelter.","If it will rain, I find shelter.","If it rains, I would found shelter.","¿Qué harás si llueve?"],["What would you do with magic?","I would help people.","I will helped people.","I would to help people.","¿Qué harías con magia?"],["Can you give me some advice?","If I were you, I would rest.","If I am you, I would rest.","If I were you, I will rested.","¿Me das un consejo?"]]]]},
+{n:'Ciudad Report (B2)',c:['#6d7287','#3a3e52'],p:[
+['Editor Kim','Voz pasiva: be + participio.',[["What happened to the library?","It was closed by the king.","It closed by the king was.","It was close by the king.","¿Qué pasó con la biblioteca?"],["Is the story being written?","Yes, it is being written now.","Yes, it is being wrote now.","Yes, it writes now.","¿Se está escribiendo la historia?"],["Have the books been found?","Some have been recovered.","Some have recovered been.","Some has being recovered.","¿Se hallaron los libros?"]]],
+['Guard Sam','Estilo indirecto: el tiempo retrocede (will→would).',[["What did the witness say?","She said she was afraid.","She said she is afraid yesterday.","She told she was afraid.","¿Qué dijo la testigo?"],["Did the king promise anything?","He said he would return.","He said he will returned.","He told that would return.","¿El rey prometió algo?"],["What did they ask you?","They asked me where I lived.","They asked me where did I live.","They asked where do I live.","¿Qué te preguntaron?"]]]]},
+{n:'Torres Nuance (C1)',c:['#8fb3c9','#4a5f8a'],p:[
+['Scholar Ada','Inversión tras adverbio negativo: Never have I...',[["Have you met such a tyrant?","Never have I seen such cruelty.","Never I have seen such cruelty.","Never have seen I such cruelty.","¿Conociste un tirano así?"],["Was he only a thief?","Not only did he steal, he also lied.","Not only he stole, but lied did.","Not only did he stole, he lied.","¿Era solo un ladrón?"],["Did you expect this?","Little did I know.","Little I did know.","Little did I knew.","¿Te lo esperabas?"]]],
+['Monk Eli','Condicionales mixtos: if + had + participio, would + base.',[["Why is the kingdom silent?","Had he listened, we would be free now.","If he would listen, we were free.","Had he listen, we would be free.","¿Por qué calla el reino?"],["Could you have stopped him?","If I had known, I might have tried.","If I would know, I had tried.","If I knew, I might had tried.","¿Pudiste detenerlo?"],["Are you ready for the summit?","I am, albeit somewhat nervous.","I am, despite of nervous.","I am, although of nerves.","¿Listo para la cumbre?"]]]]},
+{n:'Trono del Silencio (C2)',c:['#3b2a4f','#120c22'],p:[
+['Oracle Nyx','Subjuntivo formal: verbo en forma base.',[["What must the hero do?","It is vital that he speak the truth.","It is vital that he speaks truth to.","It is vital him speak truth.","¿Qué debe hacer el héroe?"],["Would you face him alone?","Were it not for my friends, I would fail.","Was it not of my friends, I fail.","Were not for my friends, I would failed.","¿Lo enfrentarías solo?"],["Any last request?","I ask that the gates be opened.","I ask that the gates are been open.","I ask the gates to being opened.","¿Un último pedido?"]]],
+['Jester Poe','Modismos: se aprenden como bloque.',[["Should I be direct with the king?","Yes, don't beat around the bush.","Yes, don't hit around the tree.","Yes, don't beat about the wall.","¿Debo ser directo?"],["He swears he will change.","Take that with a pinch of salt.","Take that with a spoon of sugar.","Take that with a grain of sand.","Jura que cambiará."],["Can we still negotiate?","I'm afraid that ship has sailed.","I'm afraid that boat has swum.","I'm afraid that ship is sailing off.","¿Aún podemos negociar?"]]]]}];
+const STORY=['Hace un año, el maestro Babel vio que la gente usaba las palabras para herirse. Las encerró en 6 cristales y se hizo llamar Rey del Silencio. Tú eras su aprendiz y olvidaste todo. Recupera los cristales, empezando por la Aldea Hello.', '💎 1/6. El cristal muestra un recuerdo: tú junto a Babel, en un aula. En Puerto Yesterday quizá sepan qué pasó.', '💎 2/6. Los marineros recuerdan: Babel huyó al bosque después de una pelea en la que nadie quiso escuchar.', '💎 3/6. El bosque susurra que Babel no quería poder, quería paz. La prueba está en Ciudad Report.', '💎 4/6. Los archivos revelan que la última pelea fue contigo. Aprende en las Torres a disculparte y argumentar.', '💎 5/6. No necesitas una espada: debes convencer a tu maestro. El Trono del Silencio te espera.'];
+const $=id=>document.getElementById(id),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+let S={r:0,max:0,x:7,y:13,talk:{},srs:{},xp:0,lv:[0,0,0,0,0,0]};try{Object.assign(S,JSON.parse(localStorage.peq||'{}'))}catch(e){}
+const save=()=>{try{localStorage.peq=JSON.stringify(S)}catch(e){}};
+const GAP=[0,1,3,7,16,35,90],due=()=>Object.keys(S.srs).filter(k=>S.srs[k].d<=Date.now());
+const line=k=>{const[r,p,q]=k.split('.');return R[r].p[p][2][q]};
+function view(h){$('app').innerHTML=h;scrollTo(0,0)}
+function btn(t,f,box){const b=document.createElement('button');b.textContent=t;b.onclick=f;(box||$('app')).append(b);return b}
+function say(t){const c=window.Capacitor?.Plugins?.TextToSpeech;if(c)c.speak({text:t,lang:'en-US',rate:.85});else if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(t);u.lang='en-US';speechSynthesis.speak(u)}}
+const NPC=[[3,9],[11,5]],GUARD=[7,1],OWL=[3,13];
+const MAP=['TTTTTTT=TTTTTTT', 'TTWWW..=..TTTTT', 'TWWWWW.=....mTT', 'TWWWWW.=.....BT', 'T.WWW..=..B..TT', 'T=============T', 'T.....F=.WWWW.T', 'T.HHH..=WWWWWMT', 'T.HHH..=WWWWW.T', 'T=============T', 'T.FFFF.=.WWW.MT', 'TB....B=.....MT', 'TWWW...=..TT..T', 'T=============T', 'TWWW..B=.M..TTT', 'TTWW...=...TTTT', 'TTTTTTT=TTTTTTT'];
+const tree=(x,y)=>!'.='.includes((MAP[y]||'')[x]||'T')||y<1||y>15;
+const rect=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const oval=(g,x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};
+const poly=(g,c,...p)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill()};
+const BODY=['...oooooo...','..ohhhhhho..','.ohhHHhhhho.','.ohhhhhhhho.','.ohssssssho.','.osswesweso.','.osssssssso.','..osssssso..','..occCCcco..','.occcCCccco.','.oscccccsso.','.osccccccso.','..oppppppo..','..oppooppo..','..obbo.obbo.','..ooo..ooo..'];
+function person(g,x,y,shirt,hair,t){const X=x*16+2,Y=y*16-2,bob=Math.floor(t/400+x)%2;
+ g.fillStyle='#0005';g.beginPath();g.ellipse(X+6,Y+16,7,3,0,0,7);g.fill();
+ const P={o:'#1a1426',h:hair,H:'#fff6',s:'#f4c493',w:'#fff',e:'#23213a',c:shirt,C:'#fff4',p:'#39406b',b:'#2a1d18'};
+ BODY.forEach((row,j)=>[...row].forEach((ch,i)=>{if(P[ch])rect(g,X+i,Y+j-(j<12?bob:0),1,1,P[ch])}))}
+let px=7,py=13;
+const PAL=[['#6cbb3c','#4a9a2c','#9bd64a'],['#8cbf45','#679b32','#c2df66'],['#3f8f4a','#2b6b39','#66b25c'],['#7fa36a','#5d804f','#a6c48a'],['#86b8a0','#5f9484','#cfe8d8'],['#6a5a8c','#4a3c6c','#9a86bc']];
+let bg,bgR=-1;
+function scene(){bg=document.createElement('canvas');bg.width=480;bg.height=544;const g=bg.getContext('2d'),[gr,dk,lt]=PAL[S.r];g.scale(2,2);
+ const at=(x,y)=>(MAP[y]||'')[x]||'T',rn=(n)=>Math.abs(Math.sin(n*91.7)*999)%1;
+ for(let y=0;y<17;y++)for(let x=0;x<15;x++){const X=x*16,Y=y*16,c=at(x,y);rect(g,X,Y,16,16,gr);
+  for(let i=0;i<9;i++){const n=x*97+y*31+i;rect(g,X+rn(n)*15,Y+rn(n+.5)*14,.5,2,i%2?dk:lt)}
+  if(c=='='){rect(g,X,Y,16,16,'#e3a93f');for(let i=0;i<5;i++){const n=x*13+y*57+i,u=X+2+rn(n)*11,v=Y+2+rn(n+.3)*11;oval(g,u,v+.7,2.5,1.8,'#a8742c');oval(g,u,v,2.5,1.8,'#f2c766')}}
+  if(c=='W'){rect(g,X,Y,16,16,'#3aa6cf');rect(g,X+3,Y+5+(x%3)*3,6,1,'#7fd3e8');
+   [[0,-1,0,0,16,4],[0,1,0,13,16,3],[-1,0,0,0,3,16],[1,0,13,0,3,16]].forEach(([i,j,u,v,w,h])=>{if(at(x+i,y+j)!='W'){rect(g,X+u,Y+v,w,h,'#9a6230');rect(g,X+u,Y+v,w,Math.min(h,1.5),'#d9a15a')}})}}
+ for(let y=0;y<17;y++)for(let x=0;x<15;x++){const X=x*16+8,Y=y*16+14,c=at(x,y);
+  if(c=='T'){oval(g,X,Y,8,3,'#0004');rect(g,X-2,Y-5,4,6,'#6b3f1f');[[0,9],[-6,8],[-12,6]].forEach(([d,w])=>{poly(g,'#123d2a',[X-w-1,Y+d-2],[X,Y+d-15],[X+w+1,Y+d-2]);poly(g,'#23744a',[X-w,Y+d-3],[X,Y+d-14],[X,Y+d-3])})}
+  if(c=='M'){oval(g,X,Y,6,2,'#0004');rect(g,X-2,Y-12,4,12,'#e8e0d0');oval(g,X,Y-13,9,7,'#8c2350');oval(g,X,Y-14,8,5.5,'#d23c68');[[-4,-15],[2,-17],[4,-12]].forEach(([i,j])=>oval(g,X+i,Y+j,1.3,1,'#ffd9e4'))}
+  if(c=='F'){rect(g,X-8,Y-7,16,2,'#c98a45');rect(g,X-8,Y-3,16,2,'#8a5528');rect(g,X-6,Y-11,3,12,'#7a4620');rect(g,X-6,Y-11,3,2,'#e0a860')}
+  if(c=='B'){[[-4,-3],[4,-3],[0,-7]].forEach(([i,j])=>{oval(g,X+i,Y+j,5,4,'#1f6b35');oval(g,X+i-1,Y+j-1,3,2,lt)});oval(g,X+2,Y-6,1.2,1.2,'#ff5d73')}
+  if(c=='m'){poly(g,'#7b4522',[X-11,Y+2],[X-7,Y-26],[X+7,Y-26],[X+11,Y+2]);for(let i=-22;i<0;i+=4)rect(g,X-8,Y+i,16,1,'#a96a35');poly(g,'#8d2f22',[X-10,Y-25],[X,Y-37],[X+10,Y-25]);rect(g,X-3,Y-7,6,9,'#3d2010')}}
+ const x=32,y=104;oval(g,x+24,y+40,28,5,'#0004');rect(g,x+2,y+14,44,27,'#c98a45');for(let i=18;i<40;i+=4)rect(g,x+2,y+i,44,1,'#8a5528');
+ poly(g,'#6e1f17',[x-4,y+18],[x+10,y-4],[x+38,y-4],[x+52,y+18]);for(let j=0;j<5;j++)for(let i=0;i<8-0;i++){const u=x+9-j*2.6+i*(4+j*.7);oval(g,u+2,y+j*4,2.8,2.6,(i+j)%2?'#c0442c':'#a8341f')}
+ rect(g,x+19,y+23,10,18,'#5a1d12');rect(g,x+20,y+24,8,17,'#a8341f');[6,34].forEach(u=>{rect(g,x+u,y+22,9,9,'#5a2d12');rect(g,x+u+1,y+23,7,7,'#ffe38a')})}
+function draw(t=0){const c=$('m');if(!c)return;const g=c.getContext('2d');if(bgR!=S.r){scene();bgR=S.r}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);g.setTransform(2,0,0,2,0,0);
+ MAP.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch=='W'&&(x*7+y*3+Math.floor(t/300))%9==0)rect(g,x*16+6,y*16+8,3,1,'#fff')}));
+ g.save();g.translate(200,18);g.rotate(t/900);for(let i=0;i<4;i++){g.rotate(Math.PI/2);rect(g,2,-2,13,5,'#f3e2b8');rect(g,0,-.5,15,1,'#6b3f1f')}g.restore();
+ px+=(S.x-px)*.25;py+=(S.y-py)*.25;
+ const P=[[...NPC[0],'#e0476b','#5a3218'],[...NPC[1],'#f08a35','#ddd'],[...GUARD,'#7d8597','#ffcf4a'],[...OWL,'#7a4fd0','#b79ced'],[px,py,'#2f7de1','#2b2238']];
+ P.sort((m,n)=>m[1]-n[1]).forEach(p=>person(g,...p,t));
+ [['!',NPC[0]],['!',NPC[1]],['★',GUARD],['?',OWL]].forEach(([m,[x,y]])=>{g.fillStyle='#ffe066';g.font='bold 9px monospace';g.fillText(m,x*16+5,y*16-5+Math.sin(t/250)*2)});
+ for(let i=0;i<18;i++)rect(g,(i*53+t/60)%240,(i*97+Math.sin(t/700+i)*9+t/130)%272,1,1,'#fffb');
+ const v=g.createRadialGradient(120,136,80,120,136,200);v.addColorStop(0,'#0000');v.addColorStop(1,'#0a0620aa');rect(g,0,0,240,272,v)}
+(function loop(t){draw(t);requestAnimationFrame(loop)})(0);
+function world(msg){view(`<b>${R[S.r].n}</b> · ⭐${S.xp} · 🔁${due().length}<canvas id="m" width="480" height="544"></canvas><div class="box">${msg||'Camina hasta un personaje. Arriba: Guardián. Morado: el Búho repasa contigo.'}</div><div class="pad" id="d"></div>`);draw();
+ [['',0,0],['▲',0,-1],['',0,0],['◀',-1,0],['▼',0,1],['▶',1,0]].forEach(([t,x,y])=>{const b=btn(t,()=>move(x,y),$('d'));if(!t)b.style.visibility='hidden'});
+ if(S.r>0)btn('⛵ Región anterior',()=>go(S.r-1));if(S.r<S.max)btn('⛵ Región siguiente',()=>go(S.r+1));btn(`⚔️ Expedición ${S.lv[S.r]+1}/350 · 💎 ${S.max}/6 cristales`,exped);btn('📖 Cuaderno de teoría',book)}
+function go(r){S.r=r;S.x=px=7;S.y=py=13;save();world(STORY[r])}
+function move(dx,dy){const x=S.x+dx,y=S.y+dy,at=p=>p[0]==x&&p[1]==y;
+ const i=R[S.r].p.findIndex((n,i)=>at(NPC[i]));if(i>=0)return meet(i);if(at(GUARD))return guard();if(at(OWL))return owl();
+ if(!tree(x,y)){S.x=x;S.y=y;save()}}
+const V=['house=casa;water=agua;bread=pan;friend=amigo;book=libro;dog=perro;cat=gato;mother=madre;father=padre;day=día;night=noche;big=grande;small=pequeño;eat=comer;drink=beber;read=leer;happy=feliz;sad=triste;red=rojo;blue=azul;school=escuela;door=puerta;table=mesa;chair=silla;sun=sol;moon=luna;hand=mano;milk=leche;apple=manzana;name=nombre', 'journey=viaje;weather=clima;health=salud;money=dinero;neighbor=vecino;cheap=barato;expensive=caro;busy=ocupado;borrow=pedir prestado;lend=prestar;arrive=llegar;leave=salir;forget=olvidar;choose=elegir;ship=barco;island=isla;ticket=boleto;luggage=equipaje;hungry=hambriento;tired=cansado;bring=traer;buy=comprar;sell=vender;early=temprano;late=tarde;wind=viento;rain=lluvia;sand=arena;wave=ola;map=mapa', 'achieve=lograr;improve=mejorar;environment=medio ambiente;advice=consejo;research=investigación;skill=habilidad;goal=meta;reliable=confiable;afford=permitirse;avoid=evitar;increase=aumentar;develop=desarrollar;although=aunque;actually=en realidad;behave=comportarse;belong=pertenecer;damage=daño;danger=peligro;discover=descubrir;encourage=animar;growth=crecimiento;harvest=cosecha;knowledge=conocimiento;quite=bastante;realize=darse cuenta;rely=depender;shelter=refugio;suggest=sugerir;threat=amenaza;wildlife=fauna', 'thorough=minucioso;assess=evaluar;widespread=generalizado;drawback=desventaja;sustain=sostener;reluctant=reacio;outcome=resultado;enhance=potenciar;issue=problema;meanwhile=mientras tanto;compelling=convincente;struggle=esforzarse;witness=testigo;evidence=pruebas;claim=afirmar;deny=negar;law=ley;policy=política;headline=titular;citizen=ciudadano;trial=juicio;blame=culpar;warn=advertir;overcome=superar;tackle=abordar;trend=tendencia;raise=elevar;whereas=mientras que;likely=probable;accurate=preciso', 'nuance=matiz;ubiquitous=omnipresente;meticulous=meticuloso;undermine=socavar;leverage=aprovechar;scrutiny=escrutinio;albeit=si bien;foster=fomentar;stark=marcado;mitigate=mitigar;inherent=inherente;bolster=reforzar;allege=alegar;concede=admitir;daunting=abrumador;elusive=escurridizo;feasible=factible;hinder=obstaculizar;insight=perspicacia;lofty=elevado;pivotal=crucial;prone=propenso;relentless=implacable;shed=desprender;steadfast=firme;thrive=prosperar;uphold=defender;warrant=justificar;wary=receloso;yield=rendir', 'perfunctory=superficial;equivocate=hablar con ambigüedad;quintessential=por excelencia;obfuscate=ofuscar;ephemeral=efímero;sycophant=adulador;cogent=contundente;conflate=confundir dos ideas;pernicious=pernicioso;laconic=lacónico;recalcitrant=recalcitrante;serendipity=hallazgo afortunado;acquiesce=consentir;belie=desmentir;capricious=caprichoso;deleterious=nocivo;enervate=debilitar;fastidious=quisquilloso;garrulous=parlanchín;hubris=soberbia;ineffable=inefable;juxtapose=contraponer;magnanimous=magnánimo;obdurate=obstinado;panacea=panacea;quixotic=quijotesco;reticent=reservado;sanguine=optimista;taciturn=taciturno;venerate=venerar'].map(s=>s.split(';').map(w=>w.split('=')));
+function info(k){const a=k.split('.');if(a[0]!='v'){const n=R[a[0]].p[a[1]],q=n[2][a[2]];return[...q,n[1],q[0],q[1]]}
+ const[r,i]=[+a[1],+a[2]],[en,es]=V[r][i],o=mix(V[r].filter(w=>w[0]!=en)),why=en+' = '+es;
+ return (S.srs[k]?.b||0)<2?[en,es,o[0][1],o[1][1],'',why,en,en]:['¿En inglés? '+es,en,o[0][0],o[1][0],'',why,'',en]}
+function exped(){const r=S.r,n=S.lv[r];if(n>=350)return world('¡Completaste las 350 expediciones!');
+ const boss=n%10==9,keys=V[r].slice(0,8+Math.floor(n/8)*2).map((_,i)=>'v.'+r+'.'+i);
+ const list=mix(keys).sort((a,b)=>(S.srs[a]?.d||0)-(S.srs[b]?.d||0)).slice(0,boss?10:5);
+ talk((boss?'👹 Devorapalabras':'👾 Sombra muda')+' · nivel '+(n+1),mix(list),miss=>{if(miss>2)return world('La sombra escapó. Intenta otra vez.');S.lv[r]++;S.xp+=boss?100:20;save();world('¡Expedición superada! Las palabras vuelven a la aldea.')})}
+function meet(i){const[n,t,q]=R[S.r].p[i],id=S.r+'.'+i;view(`<h3>${n}</h3><div class="box">Lección: ${t}</div>`);
+ btn('Conversar',()=>talk(n,q.map((_,j)=>id+'.'+j),()=>{S.talk[id]=1;save();world(n+': "Great talking to you!"')}));btn('Volver',()=>world())}
+function guard(){const id=S.r;if(!R[id].p.every((n,i)=>S.talk[id+'.'+i]))return world('Guardian: "Talk to the two villagers first." (Habla primero con los dos habitantes.)');
+ if(S.lv[id]<10)return world('Guardian: necesitas 10 expediciones en esta región para enfrentarme.');
+ const all=R[id].p.flatMap((n,i)=>n[2].map((_,j)=>id+'.'+i+'.'+j));
+ talk('Guardian',mix(all).slice(0,5),miss=>{if(miss>1)return world('Guardian: "Not yet." Fallaste más de una. Repasa y vuelve.');
+  if(id==5){view('<h2>👑 El reino recupera su voz</h2><div class="box">Babel te escucha: “I am sorry we did not listen.” Rompe el último cristal y las voces vuelven. Juntos reabren la escuela y tú eres el nuevo Maestro de Palabras. The end.</div>');return btn('Seguir explorando',()=>world())}
+  S.max=Math.max(S.max,id+1);save();go(id+1)})}
+function owl(){const d=mix(due()).slice(0,6);if(!d.length)return world('Owl: "Nothing to review. Come back later!"');talk('Owl',d,()=>world('Owl: "Your memory grows stronger."'))}
+function talk(who,keys,done){let q=[...keys],miss=0;const next=()=>{if(!q.length)return done(miss);
+ const k=q[0],[ask,ok,b1,b2,es,why,va,vo]=info(k),v=k[0]=='v',r=S.srs[k]||{b:0,d:0};
+ view(`<h3>${who}</h3><div class="box">“${ask}”</div>`);if(va){say(va);btn('🔊 Oír',()=>say(va))}if(es)btn('Traducir',function(){this.textContent=es});
+ const check=v=>{const good=v==ok;if(good){if(r.d<=Date.now()){r.b=Math.min(r.b+1,6);r.d=Date.now()+GAP[r.b]*864e5}S.xp+=10;q.shift()}else{r.b=0;r.d=Date.now();miss++;q.push(q.shift())}
+  S.srs[k]=r;save();view(`<h3>${good?'✅ Te entendió':'❌ No te entendió'}</h3><div class="box">${good?ok:'Respuesta correcta: '+ok+'<br><br>'+why}</div>`);say(vo);btn('Seguir',next)};
+ if(v||r.b<2)mix([ok,b1,b2]).forEach(o=>btn(o,()=>check(o)));
+ else{const words=ok.split(' '),sel=[];;
+  const out=document.createElement('div');out.className='box';out.textContent='Arma tu respuesta:';$('app').append(out);
+  mix(words).forEach(w=>{const b=btn(w,()=>{sel.push(w);b.disabled=true;b.style.opacity=.3;out.textContent=sel.join(' ');if(sel.length==words.length)check(out.textContent)});b.className='chip'});
+  btn('Borrar',next)}};next()}
+function book(l=S.r){view('<h3>📖 Libro de teoría</h3>');['A1','A2','B1','B2','C1','C2'].forEach((n,i)=>{const e=btn(n,()=>book(i));e.className='chip';if(i==l)e.style.outline='3px solid #ffcf4a'});
+ T[l].split('\n').forEach(row=>{const[h,rule,ex]=row.split('|'),d=document.createElement('details');d.className='box';d.innerHTML=`<summary><b>${h}</b></summary><p>${rule}</p><i>${ex}</i>`;$('app').append(d);btn('🔊 '+ex,()=>say(ex),d)});btn('Volver',()=>world())}
+world(STORY[S.r]);
+</script></html>
